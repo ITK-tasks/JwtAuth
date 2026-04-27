@@ -1,5 +1,6 @@
 package com.itk.JwtAuth.service;
 
+import com.itk.JwtAuth.repository.UserRepository;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -7,8 +8,17 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class OurUserDetailedService implements UserDetailsService {
+
+    private final UserRepository userRepository;
+
+    public OurUserDetailedService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        return null;
+        return userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new UsernameNotFoundException(String.format("User not found with username: %s", username)));
     }
 }
