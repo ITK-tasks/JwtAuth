@@ -31,7 +31,9 @@ public class JWTUtils {
 
     public String generateToken(UserDetails userDetails) {
         HashMap<String, Object> claims = new HashMap<>();
-        claims.put("roles", userDetails.getAuthorities());
+        claims.put("roles", userDetails.getAuthorities().stream()
+                .map(auth -> auth.getAuthority())
+                .toList());
         return generateToken(claims, userDetails, EXPIRATION_TIME);
     }
 
