@@ -18,7 +18,4 @@ public class RegisterRequest {
     @NotBlank(message = "Пароль - обязательно")
     @Size(min = 6, message = "Пароль должен состоять из 6 знаков минимум.")
     private String password;
-
-    private String role;
-
 }

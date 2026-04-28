@@ -12,5 +12,4 @@ public class RefreshTokenRequest {
 
     @NotBlank(message = "Требуется рефрэш токен")
     private String refreshToken;
-
 }

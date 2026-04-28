@@ -15,5 +15,4 @@ public class LoginRequest {
 
     @NotBlank(message = "Пароль - обязательно")
     private String password;
-
 }
