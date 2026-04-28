@@ -41,6 +41,9 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private boolean isAccountNonLocked = true;
 
+    @Column(nullable = false)
+    private int failedLoginAttempts = 0;
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
@@ -60,4 +63,5 @@ public class User implements UserDetails {
     public boolean isAccountNonLocked() {
         return isAccountNonLocked;
     }
+
 }
