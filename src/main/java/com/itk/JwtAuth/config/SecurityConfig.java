@@ -3,6 +3,8 @@ package com.itk.JwtAuth.config;
 import com.itk.JwtAuth.filter.JwtAuthenticationFilter;
 import com.itk.JwtAuth.filter.LoggingFilter;
 import com.itk.JwtAuth.service.OurUserDetailedService;
+import com.itk.JwtAuth.util.JWTUtils;
+import com.itk.JwtAuth.util.JwtAuthEntryPoint;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -20,6 +22,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -27,32 +30,41 @@ public class SecurityConfig {
 
     private final OurUserDetailedService ourUserDetailedService;
 
-    private JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
     private final LoggingFilter loggingFilter;
 
+    private final JwtAuthEntryPoint jwtAuthEntryPoint;
+
+    private final JWTUtils jwtUtils;
+
     public SecurityConfig(OurUserDetailedService ourUserDetailedService,
-                          JwtAuthenticationFilter jwtAuthenticationFilter, LoggingFilter loggingFilter) {
+                          JwtAuthenticationFilter jwtAuthenticationFilter, LoggingFilter loggingFilter,
+                          JwtAuthEntryPoint jwtAuthEntryPoint, JWTUtils jwtUtils) {
         this.ourUserDetailedService = ourUserDetailedService;
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
         this.loggingFilter = loggingFilter;
+        this.jwtAuthEntryPoint = jwtAuthEntryPoint;
+        this.jwtUtils = jwtUtils;
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) {
         httpSecurity.csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests( auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/h2-console/**").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/auth/register",
+                                "/api/auth/refresh", "/h2-console/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()
-                        .requestMatchers("/api/admin/**").hasRole("SUPER_ADMIN")
-                        .requestMatchers("/api/moderator/**").hasAnyRole("MODERATOR", "SUPER_ADMIN")
                         .anyRequest().authenticated())
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(loggingFilter, JwtAuthenticationFilter.class);
+                .addFilterBefore(loggingFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(jwtAuthenticationFilter,
+                        UsernamePasswordAuthenticationFilter.class)
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint(jwtAuthEntryPoint)
+                );
         return httpSecurity.build();
     }
 
@@ -70,8 +82,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration)
-            throws Exception {
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) {
         return authenticationConfiguration.getAuthenticationManager();
     }
+
 }
