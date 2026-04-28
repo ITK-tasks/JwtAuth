@@ -63,5 +63,4 @@ public class User implements UserDetails {
     public boolean isAccountNonLocked() {
         return isAccountNonLocked;
     }
-
 }
